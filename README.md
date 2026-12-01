@@ -19,6 +19,14 @@ vivado -mode batch -source scripts/create_project.tcl   # recreate the project u
 vivado -mode batch -source scripts/build.tcl            # or: full batch build to bitstream
 ```
 
+## Continuous integration
+
+`.github/workflows/vivado-build.yml` runs on every push to `main`, on pull requests and on demand. It needs a
+**self-hosted Linux runner with Vivado 2025.2** and the extra label `vivado` (GitHub's hosted runners have no
+Vivado). Set the repository variable `VIVADO_SETTINGS` if Vivado's `settings64.sh` is not at
+`/opt/Xilinx/2025.2/Vivado/settings64.sh`. The build reports, bitstream and debug-probes file are kept as a
+workflow artifact for 30 days.
+
 ---
 
 ## Repository template
@@ -32,7 +40,7 @@ Edit `tool_versions.txt` and `scripts/project_config.tcl` for the exact Vivado r
 ## Repository layout
 
 ```text
-FPGA_Project_Template/
+fir_kcu105/
 ├── rtl/                 # Synthesizable HDL
 ├── constraints/         # XDC constraints
 ├── ip/                  # AMD XCI and custom IP source repositories
@@ -41,7 +49,7 @@ FPGA_Project_Template/
 ├── scripts/             # Project creation, build, and report Tcl
 ├── docs/                # Architecture/design documentation
 ├── reports/baseline/    # Optional reviewed reference reports only
-├── releases/            # Optional release notes/manifest; binaries normally GitLab artifacts
+├── releases/            # Optional release notes/manifest; binaries normally CI artifacts
 └── build/               # GENERATED - ignored by Git
 ```
 
@@ -112,10 +120,10 @@ git commit -m "Add my FPGA feature"
 git push -u origin feature/123-my-change
 ```
 
-Create a GitLab Merge Request from the feature branch to `main`. After review/CI passes, merge it and delete the feature branch.
+Open a GitHub pull request from the feature branch to `main`. After review/CI passes, merge it and delete the feature branch.
 
 ## What belongs in Git
 
 Commit HDL, XDC, Tcl, `.xci`, `.bd`, custom IP sources, testbenches, deterministic simulation vectors, wave configuration, documentation, and tool-version metadata.
 
-Do not normally commit `.runs`, `.cache`, `.gen`, `.Xil`, simulator databases, implementation checkpoints, bitstreams, debug probes, or ordinary generated reports. Publish release binaries/reports as GitLab CI artifacts or GitLab Releases.
+Do not normally commit `.runs`, `.cache`, `.gen`, `.Xil`, simulator databases, implementation checkpoints, bitstreams, debug probes, or ordinary generated reports. Publish release binaries/reports as GitHub Actions artifacts or GitHub Releases.

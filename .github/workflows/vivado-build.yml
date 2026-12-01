@@ -1,0 +1,79 @@
+# Vivado build on a self-hosted GitHub Actions runner with Vivado installed.
+# Register a self-hosted Linux runner with the extra label "vivado", and set
+# VIVADO_SETTINGS below (or as a repository variable) to match its installation.
+#
+# This repository uses SHA-256 object IDs, so the source is fetched with a plain
+# "git clone" (which detects the object format) instead of actions/checkout.
+
+name: vivado-build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vivado-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VIVADO_SETTINGS: ${{ vars.VIVADO_SETTINGS || '/opt/Xilinx/2025.2/Vivado/settings64.sh' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  repo-check:
+    runs-on: [self-hosted, linux, vivado]
+    steps:
+      - name: Fetch source
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          rm -rf src
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" src
+          git -C src fetch --quiet origin "${GITHUB_SHA}"
+          git -C src checkout --quiet --detach "${GITHUB_SHA}"
+      - name: Check repository layout
+        working-directory: src
+        run: |
+          test -f scripts/create_project.tcl
+          test -f scripts/build.tcl
+          test -f scripts/project_config.tcl
+          test -f tool_versions.txt
+          git status --short
+
+  vivado-build:
+    needs: repo-check
+    runs-on: [self-hosted, linux, vivado]
+    timeout-minutes: 180
+    steps:
+      - name: Fetch source
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          rm -rf src
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" src
+          git -C src fetch --quiet origin "${GITHUB_SHA}"
+          git -C src checkout --quiet --detach "${GITHUB_SHA}"
+      - name: Build bitstream
+        working-directory: src
+        run: |
+          source "$VIVADO_SETTINGS"
+          vivado -mode batch -nojournal -log build/vivado_build.log -source scripts/build.tcl
+      - name: Upload reports and bitstream
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.sha }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            src/build/reports/
+            src/build/output/
+            src/build/vivado_build.log
