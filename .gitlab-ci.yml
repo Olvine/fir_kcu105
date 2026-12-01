@@ -1,0 +1,33 @@
+# Example GitLab CI pipeline for a self-hosted runner with Vivado installed.
+# Tag your GitLab runner "vivado" or change the tag below.
+# Update VIVADO_SETTINGS to match your installation.
+
+stages:
+  - lint
+  - build
+
+variables:
+  VIVADO_SETTINGS: "/opt/Xilinx/2025.2/Vivado/settings64.sh"
+
+repo-check:
+  stage: lint
+  tags: [vivado]
+  script:
+    - test -f scripts/create_project.tcl
+    - test -f scripts/build.tcl
+    - test -f scripts/project_config.tcl
+    - test -f tool_versions.txt
+    - git status --short
+
+vivado-build:
+  stage: build
+  tags: [vivado]
+  script:
+    - source "$VIVADO_SETTINGS"
+    - vivado -mode batch -source scripts/build.tcl
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - build/reports/
+      - build/output/

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+CONFIG="scripts/project_config.tcl"
+
+if [[ ! -f "$CONFIG" ]]; then
+    echo "ERROR: Cannot find $CONFIG" >&2
+    exit 1
+fi
+
+# Read:
+#   set project_name "fpga_project"
+#
+# Handles normal quoted or unquoted simple Tcl values used by this template.
+PROJECT_NAME="$(
+    sed -nE \
+        's/^[[:space:]]*set[[:space:]]+project_name[[:space:]]+"?([^"[:space:]]+)"?.*$/\1/p' \
+        "$CONFIG" | head -n 1
+)"
+
+if [[ -z "$PROJECT_NAME" ]]; then
+    echo "ERROR: Could not read project_name from $CONFIG" >&2
+    exit 1
+fi
+
+echo "[Vivado IP] Synchronizing AMD IP configuration files..."
+python3 scripts/sync_ip.py export --project-name "$PROJECT_NAME"
+
+# Automatically include all new/modified/deleted AMD IP configuration files
+# produced by the synchronization step.
+#
+# ip/custom is intentionally not touched or auto-staged by this hook.
+git add -A -- ip/amd
+
+echo "[Vivado IP] AMD IP synchronization complete."
+
+echo "[Vivado BD] Synchronizing block-design files..."
+python3 scripts/sync_bd.py export --project-name "$PROJECT_NAME"
+
+# Automatically include all new/modified/deleted block-design source files
+# produced by the synchronization step.
+git add -A -- bd
+
+echo "[Vivado BD] Block-design synchronization complete."

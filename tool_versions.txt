@@ -1,0 +1,4 @@
+# Pin tool versions used for reproducible builds.
+Vivado: 2025.2
+Target FPGA: xcku040-ffva1156-2-e (Kintex UltraScale)
+Board/PCB revision: AMD KCU105 Evaluation Kit (Vivado board part xilinx.com:kcu105:part0:1.7)

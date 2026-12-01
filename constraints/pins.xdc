@@ -1,0 +1,12 @@
+## KCU105 pins and I/O standards (from the Vivado 2025.2 board file kcu105/1.7).
+set_property PACKAGE_PIN AP8 [get_ports {led[0]}]
+set_property PACKAGE_PIN H23 [get_ports {led[1]}]
+set_property PACKAGE_PIN P20 [get_ports {led[2]}]
+set_property IOSTANDARD LVCMOS18 [get_ports {led[2]}]
+set_property IOSTANDARD LVCMOS18 [get_ports {led[1]}]
+set_property IOSTANDARD LVCMOS18 [get_ports {led[0]}]
+set_property PACKAGE_PIN G10 [get_ports clk_125mhz_p]
+set_property IOSTANDARD LVDS [get_ports clk_125mhz_p]
+set_property PACKAGE_PIN AN8 [get_ports cpu_reset]
+set_property IOSTANDARD LVCMOS18 [get_ports cpu_reset]
+set_property DIFF_TERM_ADV TERM_100 [get_ports clk_125mhz_p]
