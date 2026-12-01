@@ -11,6 +11,7 @@ interface, a board top that drives it, and an Integrated Logic Analyzer on the s
 | `constraints/pins.xdc` | Clock, reset and three LEDs |
 | `constraints/timing.xdc` | 125 MHz clock, false paths on the button and LEDs |
 | `constraints/debug.xdc` | ILA core `u_ila_0` (1024 samples) on `s_tdata/s_tvalid/s_tready/m_tdata/m_tvalid/m_tready` |
+| `constraints/config.xdc` | Configuration bank voltage (CFGBVS, CONFIG_VOLTAGE); added after the tutorial |
 
 **Tool:** Vivado 2025.2  ·  **Board:** AMD KCU105 (xcku040-ffva1156-2-e, board part `xilinx.com:kcu105:part0:1.7`)
 
@@ -18,14 +19,6 @@ interface, a board top that drives it, and an Integrated Logic Analyzer on the s
 vivado -mode batch -source scripts/create_project.tcl   # recreate the project under build/
 vivado -mode batch -source scripts/build.tcl            # or: full batch build to bitstream
 ```
-
-## Continuous integration
-
-`.github/workflows/vivado-build.yml` runs on every push to `main`, on pull requests and on demand. It needs a
-**self-hosted Linux runner with Vivado 2025.2** and the extra label `vivado` (GitHub's hosted runners have no
-Vivado). Set the repository variable `VIVADO_SETTINGS` if Vivado's `settings64.sh` is not at
-`/opt/Xilinx/2025.2/Vivado/settings64.sh`. The build reports, bitstream and debug-probes file are kept as a
-workflow artifact for 30 days.
 
 ---
 
